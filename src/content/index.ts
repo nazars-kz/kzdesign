@@ -6,15 +6,18 @@
 import { createRegistry } from '@/core/content/registry';
 
 import { casePages } from './cases';
+import { blog } from './collections/blog';
 import { services } from './collections/services';
 import { bookingForm } from './forms/booking';
 import { contactForm } from './forms/contact';
+import { authorsGlobal } from './globals/authors';
 import { siteGlobals } from './globals/site';
 import { aboutPage } from './pages/about';
 import { approachPage } from './pages/approach';
 import { contactUsPage } from './pages/contact-us';
 import { casesPage } from './pages/cases';
 import { homePage } from './pages/home';
+import { insightsPage } from './pages/insights';
 import { legalPages } from './pages/legal';
 import { reviewsPage } from './pages/reviews';
 import { servicesPage } from './pages/services';
@@ -33,12 +36,13 @@ export const registry = createRegistry({
     casesPage,
     servicesPage,
     reviewsPage,
+    insightsPage,
     contactUsPage,
     ...legalPages,
     ...casePages,
   ],
-  collections: [services],
-  globals: [siteGlobals],
+  collections: [services, blog],
+  globals: [siteGlobals, authorsGlobal],
   forms: [contactForm, bookingForm],
   sharedSections: [
     uniquenessShared,

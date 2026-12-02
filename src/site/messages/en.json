@@ -15,6 +15,7 @@
     "approach": "Approach",
     "aboutUs": "About us",
     "reviews": "Reviews",
+    "insights": "Insights",
     "contactUs": "Contact us"
   },
   "footer": {
@@ -25,6 +26,7 @@
     "approach": "Approach",
     "aboutUs": "About us",
     "reviews": "Reviews",
+    "insights": "Insights",
     "contactUs": "Contact us",
     "servicesTitle": "Services",
     "companyTitle": "Company",
@@ -54,6 +56,26 @@
   "preview": {
     "notice": "Preview: this is how the page will look. It may not be published yet.",
     "exit": "Exit preview"
+  },
+  "blog": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "insights": "Insights",
+    "filters": "Filter articles by category",
+    "allCategories": "All categories",
+    "loadMore": "Load more",
+    "showing": "Showing {shown} of {total}",
+    "minRead": "{minutes} min read",
+    "contents": "Contents",
+    "onThisPage": "On this page",
+    "keywords": "Keywords",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "keepReading": "Keep reading",
+    "related": "Related articles",
+    "allInsights": "All insights",
+    "articles": "Articles",
+    "empty": "No articles in this category yet."
   },
   "services": {
     "learnMore": "Learn more",

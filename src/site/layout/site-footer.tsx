@@ -21,6 +21,7 @@ const COMPANY_LINKS = [
   { key: 'approach', pageId: 'approach' },
   { key: 'aboutUs', pageId: 'about' },
   { key: 'reviews', pageId: 'reviews' },
+  { key: 'insights', pageId: 'insights' },
 ] as const;
 
 export async function SiteFooter({

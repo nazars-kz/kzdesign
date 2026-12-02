@@ -105,7 +105,7 @@ export type SeedValue<F> = F extends ImageField
   : F extends ScalarListField<infer S>
     ? ReadonlyArray<SeedValue<S>>
     : F extends ListField<infer I extends ListItemFields>
-      ? ReadonlyArray<{ readonly [K in keyof I]?: SeedValue<I[K]> }>
+      ? ReadonlyArray<{ readonly _key?: string } & { readonly [K in keyof I]?: SeedValue<I[K]> }>
       : StoredValue<F>;
 
 export type SeedSection<F extends FieldMap> = { readonly [K in keyof F]?: SeedValue<F[K]> };
