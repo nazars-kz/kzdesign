@@ -1,4 +1,4 @@
-import type { RichTextDoc } from './rich-text';
+import type { RichTextBlockKind, RichTextDoc } from './rich-text';
 import { EMPTY_RICH_TEXT } from './rich-text';
 
 /**
@@ -21,6 +21,7 @@ export const FieldKind = {
   Color: 'color',
   Email: 'email',
   Phone: 'phone',
+  Reference: 'reference',
 } as const;
 export type FieldKind = (typeof FieldKind)[keyof typeof FieldKind];
 
@@ -67,6 +68,11 @@ export interface TextareaField extends FieldBase<'textarea', string> {
 export interface RichTextField extends FieldBase<'richText', RichTextDoc> {
   /** Max plain-text characters. */
   readonly max?: number;
+  /**
+   * Article blocks the editor may insert (image with caption, quote, card to a page).
+   * Without it the field takes paragraphs, headings and lists only.
+   */
+  readonly blocks?: readonly RichTextBlockKind[];
 }
 export interface ImageField extends FieldBase<'image', ImageValue> {
   /** Hint for editors, e.g. "1600×900, landscape". */
@@ -93,6 +99,29 @@ export interface PhoneField extends FieldBase<'phone', string> {
   readonly placeholder?: string;
 }
 
+/**
+ * A choice from a list kept elsewhere: the dropdown offers the items of a list field of a
+ * global (e.g. the authors of the blog), and editors can add a new item without leaving the
+ * form. The value is the item's `_key`; the site looks the item up (`getGlobalContent`).
+ */
+export interface ReferenceSource {
+  /** Id of the global that holds the list. */
+  readonly global: string;
+  /** Section of that global and the list field in it. */
+  readonly section: string;
+  readonly list: string;
+}
+export interface ReferenceField extends FieldBase<'reference', string> {
+  readonly source: ReferenceSource;
+  /** Item field shown as the name in the dropdown. */
+  readonly labelField: string;
+  /**
+   * Item field a new item's key is made from ("Product design" becomes `product-design`), so keys
+   * stay readable in addresses. Without it a new item gets a random key.
+   */
+  readonly keyFrom?: string;
+}
+
 /** Fields allowed inside list items (no nested lists). */
 export type ScalarField =
   | TextField
@@ -105,7 +134,8 @@ export type ScalarField =
   | SelectField
   | ColorField
   | EmailField
-  | PhoneField;
+  | PhoneField
+  | ReferenceField;
 
 export type ListItemFields = Readonly<Record<string, ScalarField>>;
 
@@ -259,10 +289,11 @@ export const f = {
   }),
 
   richText: (
-    options: CommonOptions<RichTextDoc> & Pick<RichTextField, 'max'> = {},
+    options: CommonOptions<RichTextDoc> & Pick<RichTextField, 'max' | 'blocks'> = {},
   ): RichTextField => ({
     ...base(FieldKind.RichText, options, EMPTY_RICH_TEXT),
     ...(options.max !== undefined ? { max: options.max } : {}),
+    ...(options.blocks?.length ? { blocks: options.blocks } : {}),
   }),
 
   image: (
@@ -311,6 +342,17 @@ export const f = {
   phone: (options: CommonOptions<string> & Pick<PhoneField, 'placeholder'> = {}): PhoneField => ({
     ...base(FieldKind.Phone, options, ''),
     ...(options.placeholder ? { placeholder: options.placeholder } : {}),
+  }),
+
+  /** Choose one item of a list that lives in a global (see `ReferenceField`). */
+  reference: (
+    options: Omit<CommonOptions<string>, 'default'> &
+      Pick<ReferenceField, 'source' | 'labelField' | 'keyFrom'>,
+  ): ReferenceField => ({
+    ...base(FieldKind.Reference, { localized: false, ...options }, ''),
+    source: options.source,
+    labelField: options.labelField,
+    ...(options.keyFrom ? { keyFrom: options.keyFrom } : {}),
   }),
 
   list,

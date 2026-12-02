@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { ContentSchema } from './define';
 import { type AnyField, FieldKind, type ListItemFields, type ScalarField } from './fields';
-import { richTextDocSchema, richTextToPlainText } from './rich-text';
+import { richTextDocSchemaFor, richTextToPlainText } from './rich-text';
 
 /**
  * Zod validators derived from field descriptors. The same schemas validate the
@@ -49,7 +49,7 @@ export function fieldSchema(field: AnyField): z.ZodType {
     case FieldKind.Textarea:
       return textSchema(field);
     case FieldKind.RichText:
-      return richTextDocSchema.superRefine((doc, ctx) => {
+      return richTextDocSchemaFor(field.blocks).superRefine((doc, ctx) => {
         const length = richTextToPlainText(doc).length;
         if (field.required && length === 0) ctx.addIssue({ code: 'custom', message: REQUIRED });
         if (field.max !== undefined && length > field.max) {
@@ -115,6 +115,12 @@ export function fieldSchema(field: AnyField): z.ZodType {
         'Enter a phone number with digits, spaces, dashes or brackets (e.g. +380 44 000 00 00).',
         40,
       );
+    case FieldKind.Reference:
+      return z
+        .string()
+        .trim()
+        .max(64)
+        .refine((value) => !field.required || value !== '', REQUIRED);
     case FieldKind.List: {
       let schema = z.array(listItemSchema(field.of));
       if (field.min !== undefined)

@@ -6,6 +6,7 @@ import { type AnyField, FieldKind } from '@/core/content/fields';
 
 import { ImageControl } from './image-control';
 import { ListControl } from './list-control';
+import { ReferenceControl } from './reference-control';
 import { RichTextControl } from './rich-text-control';
 import {
   BooleanControl,
@@ -39,6 +40,7 @@ export const FIELD_CONTROLS: {
   [FieldKind.Color]: ColorControl,
   [FieldKind.Email]: EmailControl,
   [FieldKind.Phone]: PhoneControl,
+  [FieldKind.Reference]: ReferenceControl,
 };
 
 export function FieldControl(props: FieldControlProps) {

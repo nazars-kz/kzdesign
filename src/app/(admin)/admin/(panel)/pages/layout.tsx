@@ -18,6 +18,9 @@ import { selectedLocales } from '@/core/i18n/language-state';
 
 export const instant = false;
 
+/** Sidebar group of the collections (and of the lists kept in globals, such as authors). */
+const LISTS_GROUP = 'Blog & lists';
+
 function toTreeNode(node: PageTreeNode): TreeNode {
   return {
     id: node.page.id,
@@ -87,30 +90,44 @@ async function PagesSidebar() {
       })),
     });
   }
-  if (contentRegistry.collections.length > 0) {
+  // Globals that name a group (e.g. the authors and categories of the blog) sit in it, next to
+  // the collections, instead of under "Every page".
+  const globalItem = (global: (typeof contentRegistry.globals)[number]) => ({
+    id: global.id,
+    label: global.label,
+    href: pagesAreaHref(PagesArea.SiteWide, global.id),
+  });
+  const grouped = contentRegistry.globals.filter((global) => global.adminGroup);
+  const listItems: SidebarGroup['items'][number][] = [
+    ...contentRegistry.collections.map((collection) => {
+      const count = itemCounts[collection.id] ?? 0;
+      return {
+        id: collection.id,
+        label: collection.label,
+        href: pagesAreaHref(PagesArea.Collections, collection.id),
+        count,
+        countLabel: `${count} item${count === 1 ? '' : 's'}`,
+      };
+    }),
+    ...grouped.filter((global) => global.adminGroup === LISTS_GROUP).map(globalItem),
+  ];
+  if (listItems.length > 0) {
+    groups.push({ id: PagesArea.Collections, title: LISTS_GROUP, items: listItems });
+  }
+  const otherGroups = new Set(
+    grouped.map((global) => global.adminGroup).filter((title) => title !== LISTS_GROUP),
+  );
+  for (const title of otherGroups) {
     groups.push({
-      id: PagesArea.Collections,
-      title: 'Blog & lists',
-      items: contentRegistry.collections.map((collection) => {
-        const count = itemCounts[collection.id] ?? 0;
-        return {
-          id: collection.id,
-          label: collection.label,
-          href: pagesAreaHref(PagesArea.Collections, collection.id),
-          count,
-          countLabel: `${count} item${count === 1 ? '' : 's'}`,
-        };
-      }),
+      id: `globals-${title}`,
+      title: title ?? '',
+      items: grouped.filter((global) => global.adminGroup === title).map(globalItem),
     });
   }
 
   // Layout chrome (globals) and sections shared by several pages.
   const everyPage: SidebarGroup['items'][number][] = [
-    ...contentRegistry.globals.map((global) => ({
-      id: global.id,
-      label: global.label,
-      href: pagesAreaHref(PagesArea.SiteWide, global.id),
-    })),
+    ...contentRegistry.globals.filter((global) => !global.adminGroup).map(globalItem),
     ...contentRegistry.sharedSections.map((shared) => {
       const pages = contentRegistry.pagesUsingShared(shared.id).length;
       return {

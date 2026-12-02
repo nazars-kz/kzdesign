@@ -17,7 +17,8 @@ export interface NavTarget {
 }
 
 export interface NavItem extends NavTarget {
-  readonly key: 'home' | 'services' | 'cases' | 'approach' | 'aboutUs' | 'reviews' | 'contactUs';
+  readonly key:
+    'home' | 'services' | 'cases' | 'approach' | 'aboutUs' | 'reviews' | 'insights' | 'contactUs';
   /** The Services mega menu lists the items of the services collection. */
   readonly submenu?: 'services';
 }
@@ -34,6 +35,7 @@ export const MAIN_NAV: readonly NavItem[] = [
   { key: 'approach', pageId: 'approach' },
   { key: 'aboutUs', pageId: 'about' },
   { key: 'reviews', pageId: 'reviews' },
+  { key: 'insights', pageId: 'insights' },
   { key: 'contactUs', pageId: 'contact-us' },
 ];
 

@@ -7,6 +7,14 @@ import {
   newListItemKey,
   SCALAR_ITEM_KEY,
 } from './fields';
+import {
+  type RichTextDoc,
+  type RichTextMedia,
+  richTextMediaIds,
+  richTextSeedAssets,
+  richTextSeedToStored,
+  richTextWithMedia,
+} from './rich-text';
 import { parseStoredValue } from './validation';
 
 /**
@@ -156,10 +164,17 @@ function seedValueToStored(
     };
     return image;
   }
+  if (field.kind === FieldKind.RichText && field.blocks?.length && isRichTextDoc(value)) {
+    return richTextSeedToStored(value, assetIds);
+  }
   if (field.kind === FieldKind.List && Array.isArray(value)) {
     return value.map((item: unknown) => listItemFromSeed(field, item, assetIds));
   }
   return value;
+}
+
+function isRichTextDoc(value: unknown): value is RichTextDoc {
+  return isRecord(value) && value.type === 'doc' && Array.isArray(value.content);
 }
 
 /** Seed list items get stable keys; a scalar list's plain values become `{ _key, value }`. */
@@ -193,6 +208,8 @@ export function seedAssets(page: ContentSchema): string[] {
   const visit = (field: AnyField, value: unknown) => {
     if (field.kind === FieldKind.Image && isRecord(value) && typeof value.asset === 'string')
       assets.add(value.asset);
+    if (field.kind === FieldKind.RichText && isRichTextDoc(value))
+      for (const name of richTextSeedAssets(value)) assets.add(name);
     if (field.kind === FieldKind.List && Array.isArray(value)) {
       for (const item of value)
         for (const [child, childValue] of listItemEntries(field, item)) visit(child, childValue);
@@ -213,6 +230,8 @@ export function collectMediaIds(page: ContentSchema, content: ContentRecord): st
   const visit = (field: AnyField, value: unknown) => {
     if (field.kind === FieldKind.Image && isRecord(value) && typeof value.mediaId === 'string')
       ids.add(value.mediaId);
+    if (field.kind === FieldKind.RichText && field.blocks?.length && isRichTextDoc(value))
+      for (const id of richTextMediaIds(value)) ids.add(id);
     if (field.kind === FieldKind.List && Array.isArray(value)) {
       for (const item of value)
         for (const [child, childValue] of listItemEntries(field, item)) visit(child, childValue);
@@ -237,6 +256,12 @@ export function resolveImages<T>(
   const map = (field: AnyField, value: unknown): unknown => {
     if (field.kind === FieldKind.Image)
       return isRecord(value) ? resolve(value as unknown as ImageValue) : null;
+    if (field.kind === FieldKind.RichText && field.blocks?.length && isRichTextDoc(value)) {
+      return richTextWithMedia(
+        value,
+        (mediaId, alt) => resolve({ mediaId, alt }) as RichTextMedia | null,
+      );
+    }
     if (field.kind === FieldKind.List && Array.isArray(value)) {
       if (field.scalar) {
         const of = field.of[SCALAR_ITEM_KEY];
