@@ -21,6 +21,7 @@ export const FieldKind = {
   Color: 'color',
   Email: 'email',
   Phone: 'phone',
+  Reference: 'reference',
 } as const;
 export type FieldKind = (typeof FieldKind)[keyof typeof FieldKind];
 
@@ -98,6 +99,24 @@ export interface PhoneField extends FieldBase<'phone', string> {
   readonly placeholder?: string;
 }
 
+/**
+ * A choice from a list kept elsewhere: the dropdown offers the items of a list field of a
+ * global (e.g. the authors of the blog), and editors can add a new item without leaving the
+ * form. The value is the item's `_key`; the site looks the item up (`getGlobalContent`).
+ */
+export interface ReferenceSource {
+  /** Id of the global that holds the list. */
+  readonly global: string;
+  /** Section of that global and the list field in it. */
+  readonly section: string;
+  readonly list: string;
+}
+export interface ReferenceField extends FieldBase<'reference', string> {
+  readonly source: ReferenceSource;
+  /** Item field shown as the name in the dropdown. */
+  readonly labelField: string;
+}
+
 /** Fields allowed inside list items (no nested lists). */
 export type ScalarField =
   | TextField
@@ -110,7 +129,8 @@ export type ScalarField =
   | SelectField
   | ColorField
   | EmailField
-  | PhoneField;
+  | PhoneField
+  | ReferenceField;
 
 export type ListItemFields = Readonly<Record<string, ScalarField>>;
 
@@ -317,6 +337,15 @@ export const f = {
   phone: (options: CommonOptions<string> & Pick<PhoneField, 'placeholder'> = {}): PhoneField => ({
     ...base(FieldKind.Phone, options, ''),
     ...(options.placeholder ? { placeholder: options.placeholder } : {}),
+  }),
+
+  /** Choose one item of a list that lives in a global (see `ReferenceField`). */
+  reference: (
+    options: Omit<CommonOptions<string>, 'default'> & Pick<ReferenceField, 'source' | 'labelField'>,
+  ): ReferenceField => ({
+    ...base(FieldKind.Reference, { localized: false, ...options }, ''),
+    source: options.source,
+    labelField: options.labelField,
   }),
 
   list,

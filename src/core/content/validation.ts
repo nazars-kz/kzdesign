@@ -115,6 +115,12 @@ export function fieldSchema(field: AnyField): z.ZodType {
         'Enter a phone number with digits, spaces, dashes or brackets (e.g. +380 44 000 00 00).',
         40,
       );
+    case FieldKind.Reference:
+      return z
+        .string()
+        .trim()
+        .max(64)
+        .refine((value) => !field.required || value !== '', REQUIRED);
     case FieldKind.List: {
       let schema = z.array(listItemSchema(field.of));
       if (field.min !== undefined)
