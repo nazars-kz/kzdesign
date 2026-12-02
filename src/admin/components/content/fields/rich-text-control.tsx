@@ -186,7 +186,8 @@ function Toolbar({ editor, blocks }: { editor: Editor; blocks: readonly RichText
   const insert = (block: RichTextBlockKind) =>
     editor.chain().focus().insertContent(NEW_BLOCKS[block]).run();
   return (
-    <>
+    // Stays in view under the editor's own header while a long article scrolls (--editor-bar-h is set there).
+    <div className="sticky top-[calc(3.5rem+var(--editor-bar-h,4.5rem))] z-[4] rounded-t-md bg-background">
       <div role="toolbar" aria-label="Formatting" className="flex flex-wrap gap-0.5 border-b p-1">
         <ToolbarButton
           label="Bold"
@@ -267,7 +268,7 @@ function Toolbar({ editor, blocks }: { editor: Editor; blocks: readonly RichText
         </ToolbarButton>
       </div>
       {linkOpen ? <LinkPanel editor={editor} onClose={() => setLinkOpen(false)} /> : null}
-    </>
+    </div>
   );
 }
 

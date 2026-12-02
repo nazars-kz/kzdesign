@@ -164,6 +164,24 @@ tags, so pages stay statically rendered and update within seconds.
 the admin instead of the page tree (its URL and `parent` are unchanged). Pages with the same
 title share a group. A grouped page must not have child pages.
 
+### Rich text with article blocks
+
+`f.richText({ blocks: [RichTextBlockKind.Image, RichTextBlockKind.Quote, RichTextBlockKind.Card] })`
+turns the field into an article editor: next to headings, lists and links the editor can insert a
+picture (with alt text and a caption), a quote (author, role, logo) and a card to a page of the site
+(chosen from a dropdown). Selected text becomes a link through the link panel, which also lists the
+pages. Only the listed blocks are accepted on save. `richTextHeadings(doc, [2])` returns the headings
+with anchors for a table of contents.
+
+### Choose from a list (`f.reference`)
+
+`f.reference({ source: { global, section, list }, labelField, keyFrom?, required? })` stores the key
+of an item of a list kept in a global (authors, categories). The editor sees a dropdown with an
+"Add new" button that opens a dialog with the item's text fields and saves the item to the global
+right away. `keyFrom: 'name'` makes the new item's key from that field (a readable, unique slug);
+without it the key is random. Only lists a registered reference field points at can be read or
+extended by the dialog.
+
 ## Collections
 
 Repeatable items with their own URL: posts, projects, vacancies. Developers define the
@@ -303,6 +321,8 @@ it disappears from the pages it appears on in the admin.
 Layout chrome shared by every page (header/footer texts, contacts, social links, legal line,
 announcement bar): sections and seed like a page, but no route and no SEO. Edited in
 **Pages → Every page**. Repeated page sections are [shared sections](#shared-sections).
+`defineGlobal({ …, adminGroup: 'Blog & lists' })` lists the global in that sidebar group instead
+(used for lists that belong to a collection, such as the authors and categories of the blog).
 
 ```ts
 // src/content/globals/site.ts

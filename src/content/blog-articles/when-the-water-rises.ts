@@ -187,15 +187,5 @@ export const whenTheWaterRises: RichTextDoc = {
     paragraph(
       'The water will keep rising. For designers and for the companies that hire them, the only sensible response is to keep the rocks growing.',
     ),
-    {
-      type: 'paragraph',
-      content: [
-        {
-          type: 'text',
-          text: 'Vlad Kyrieiev is a UX Architect and Partner at K&Z Design. He is a design entrepreneur with 12+ years of experience solving complex UX problems, and was previously Head of Design at a US-based ERP product company.',
-          marks: [{ type: 'italic' }],
-        },
-      ],
-    },
   ],
 };

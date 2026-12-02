@@ -6,7 +6,14 @@ import { getCollectionList } from '@/core/collections/loader';
 import { getPageContent } from '@/core/content/loader';
 import { richTextHeadings } from '@/core/content/rich-text';
 
-import { getBlogAuthors, readingMinutes, categoryLabel, toPostCard } from '../blog';
+import {
+  type BlogAuthor,
+  categoryLabel,
+  getBlogAuthors,
+  getBlogCategories,
+  readingMinutes,
+  toPostCard,
+} from '../blog';
 import { ArticleBody } from '../components/blog/article-body';
 import { ArticleKeywords } from '../components/blog/article-keywords';
 import { ArticleToc } from '../components/blog/article-toc';
@@ -33,13 +40,38 @@ function formatDate(iso: string | null, locale: string): string {
   });
 }
 
+/** "About the author" at the end of the article: filled from the author chosen in the article. */
+function AuthorBio({ person }: { person: BlogAuthor }) {
+  // The name at the start of the text is set in bold, like in the design.
+  const named = person.bio.startsWith(person.name);
+  return (
+    <aside className="ar-bio">
+      {person.photo ? (
+        <SiteImage image={person.photo} sizes="64px" className="ar-bio__img" />
+      ) : null}
+      <p>
+        {named ? (
+          <>
+            <strong>{person.name}</strong>
+            {person.bio.slice(person.name.length)}
+          </>
+        ) : (
+          person.bio
+        )}
+      </p>
+    </aside>
+  );
+}
+
 export async function PostView({ item, locale, preview }: CollectionItemViewProps<'insights'>) {
-  const [t, page, authors, { items }] = await Promise.all([
+  const [t, page, authors, categories, { items }] = await Promise.all([
     getTranslations('blog'),
     getPageContent('insights', locale),
     getBlogAuthors(locale),
+    getBlogCategories(locale),
     getCollectionList('insights', locale),
   ]);
+  const categoryName = categoryLabel(categories, item.content.category);
   const { title, category, author, cover, body, keywords } = item.content;
   const person = authors.get(author);
   const minutes = readingMinutes(body);
@@ -51,7 +83,7 @@ export async function PostView({ item, locale, preview }: CollectionItemViewProp
     ...others.filter((other) => other.content.category !== category),
   ]
     .slice(0, RELATED_COUNT)
-    .map((other) => toPostCard(other, authors));
+    .map((other) => toPostCard(other, authors, categories));
 
   return (
     <>
@@ -66,14 +98,14 @@ export async function PostView({ item, locale, preview }: CollectionItemViewProp
               items={[
                 { label: t('home'), href: '/' },
                 { label: t('insights'), href: '/insights' },
-                { label: categoryLabel(category) },
+                { label: categoryName },
               ]}
             />
 
             <header className="ar-head">
               <p className="bl-meta">
                 <ContentLink href={`/insights#${category}`} className="bl-meta__cat">
-                  {categoryLabel(category)}
+                  {categoryName}
                 </ContentLink>
                 <i className="bl-meta__dot" aria-hidden="true" />
                 <span className="bl-meta__time">{t('minRead', { minutes })}</span>
@@ -113,6 +145,7 @@ export async function PostView({ item, locale, preview }: CollectionItemViewProp
             />
             <div className="ar-body">
               <ArticleBody doc={body} />
+              {person?.bio ? <AuthorBio person={person} /> : null}
             </div>
             <ArticleKeywords
               keywords={keywords}

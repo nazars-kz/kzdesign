@@ -1,8 +1,7 @@
 /**
  * Insights (the blog): data helpers shared by the list and the article page. The authors live in the
- * "Blog authors" global; an article stores the key of its author.
+ * "Authors" global, the categories in the "Categories" global; an article stores the key of its author.
  */
-import { BLOG_CATEGORIES } from '@/content/collections/blog';
 import type { SiteCollectionItem } from '@/core/collections/loader';
 import type { ResolvedImage } from '@/core/content/define';
 import { getGlobalContent } from '@/core/content/loader';
@@ -14,6 +13,7 @@ export interface BlogAuthor {
   readonly key: string;
   readonly name: string;
   readonly role: string;
+  readonly bio: string;
   readonly photo: ResolvedImage | null;
 }
 
@@ -35,8 +35,20 @@ export function readingMinutes(body: RichTextDoc): number {
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 
-export function categoryLabel(value: string): string {
-  return BLOG_CATEGORIES.find((category) => category.value === value)?.label ?? value;
+/** A category of the blog: its key (the address `#key`) and the name shown to readers. */
+export interface BlogCategory {
+  readonly value: string;
+  readonly label: string;
+}
+
+/** The categories, in the order of the tabs. */
+export async function getBlogCategories(locale: string): Promise<readonly BlogCategory[]> {
+  const { categories } = await getGlobalContent('blog-categories', locale);
+  return categories.items.map((item) => ({ value: item._key, label: item.name }));
+}
+
+export function categoryLabel(categories: readonly BlogCategory[], value: string): string {
+  return categories.find((category) => category.value === value)?.label ?? value;
 }
 
 /** The authors by key. */
@@ -45,7 +57,13 @@ export async function getBlogAuthors(locale: string): Promise<ReadonlyMap<string
   return new Map(
     authors.people.map((person) => [
       person._key,
-      { key: person._key, name: person.name, role: person.role, photo: person.photo },
+      {
+        key: person._key,
+        name: person.name,
+        role: person.role,
+        bio: person.bio,
+        photo: person.photo,
+      },
     ]),
   );
 }
@@ -53,6 +71,7 @@ export async function getBlogAuthors(locale: string): Promise<ReadonlyMap<string
 export function toPostCard(
   item: SiteCollectionItem<'insights'>,
   authors: ReadonlyMap<string, BlogAuthor>,
+  categories: readonly BlogCategory[],
 ): PostCardData {
   const { title, category, author, cover, body } = item.content;
   const person = authors.get(author);
@@ -61,7 +80,7 @@ export function toPostCard(
     href: item.href,
     title,
     category,
-    categoryLabel: categoryLabel(category),
+    categoryLabel: categoryLabel(categories, category),
     minutes: readingMinutes(body),
     author: person ? { name: person.name, photo: person.photo } : null,
     cover,

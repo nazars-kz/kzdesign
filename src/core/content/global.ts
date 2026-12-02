@@ -12,6 +12,11 @@ export interface GlobalDefinition<Id extends string = string, S extends SectionL
   readonly id: Id;
   /** Admin label, e.g. "Header & footer". */
   readonly label: string;
+  /**
+   * Lists the global in this sidebar group of the Pages area (e.g. `'Blog & lists'`) instead of
+   * "Every page". The group is created when it does not exist yet.
+   */
+  readonly adminGroup?: string;
   readonly sections: S;
   /** Interface text namespaces this global's pieces show (header/footer → `nav`, `common`…). */
   readonly uiTexts?: readonly string[];

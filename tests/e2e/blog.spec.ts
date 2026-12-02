@@ -88,6 +88,14 @@ test.describe('Insights (blog)', () => {
     await expect(cards.first()).toHaveAttribute('href', '/services/saas');
     await expect(cards.first().locator('.ar-ref__kind')).toHaveText('Service');
 
+    // About the author: filled from the author chosen in the article (photo and text), not part of the text.
+    const bio = page.locator('.ar-bio');
+    await expect(bio).toHaveCount(1);
+    await expect(bio.locator('strong')).toHaveText('Vlad Kyrieiev');
+    await expect(bio).toContainText('UX Architect and Partner at K&Z Design');
+    await expect(bio.locator('img')).toHaveCount(1);
+    await expect(page.locator('.ar-body > p', { hasText: 'is a UX Architect' })).toHaveCount(0);
+
     // Keywords: two rows and "Show more".
     await page.waitForLoadState('networkidle');
     const more = page.getByRole('button', { name: 'Show more' });

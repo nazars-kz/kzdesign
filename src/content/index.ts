@@ -11,6 +11,7 @@ import { services } from './collections/services';
 import { bookingForm } from './forms/booking';
 import { contactForm } from './forms/contact';
 import { authorsGlobal } from './globals/authors';
+import { blogCategoriesGlobal } from './globals/blog-categories';
 import { siteGlobals } from './globals/site';
 import { aboutPage } from './pages/about';
 import { approachPage } from './pages/approach';
@@ -42,7 +43,7 @@ export const registry = createRegistry({
     ...casePages,
   ],
   collections: [services, blog],
-  globals: [siteGlobals, authorsGlobal],
+  globals: [siteGlobals, authorsGlobal, blogCategoriesGlobal],
   forms: [contactForm, bookingForm],
   sharedSections: [
     uniquenessShared,

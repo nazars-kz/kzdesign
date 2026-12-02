@@ -713,6 +713,31 @@
   outline-offset: 2px;
 }
 
+/* About the author, end of the article */
+.ar-bio {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-border);
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+}
+.ar-bio__img {
+  width: 4rem;
+  height: 4rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-surface);
+}
+.ar-bio strong {
+  color: var(--color-foreground-strong);
+}
+
 /* Keywords: two rows, then "Show more" */
 .ar-keys {
   grid-column: 2;

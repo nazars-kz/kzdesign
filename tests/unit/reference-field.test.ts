@@ -18,6 +18,13 @@ describe('reference field (choose from a list kept in a global)', () => {
     );
   });
 
+  it('can ask for a readable key made from another field of the new item', () => {
+    expect(f.reference({ source: authors, labelField: 'name' }).keyFrom).toBeUndefined();
+    expect(f.reference({ source: authors, labelField: 'name', keyFrom: 'name' }).keyFrom).toBe(
+      'name',
+    );
+  });
+
   it('accepts an item key, and an empty value only when it is not required', () => {
     const optional = fieldSchema(f.reference({ source: authors, labelField: 'name' }));
     const required = fieldSchema(

@@ -115,6 +115,11 @@ export interface ReferenceField extends FieldBase<'reference', string> {
   readonly source: ReferenceSource;
   /** Item field shown as the name in the dropdown. */
   readonly labelField: string;
+  /**
+   * Item field a new item's key is made from ("Product design" becomes `product-design`), so keys
+   * stay readable in addresses. Without it a new item gets a random key.
+   */
+  readonly keyFrom?: string;
 }
 
 /** Fields allowed inside list items (no nested lists). */
@@ -341,11 +346,13 @@ export const f = {
 
   /** Choose one item of a list that lives in a global (see `ReferenceField`). */
   reference: (
-    options: Omit<CommonOptions<string>, 'default'> & Pick<ReferenceField, 'source' | 'labelField'>,
+    options: Omit<CommonOptions<string>, 'default'> &
+      Pick<ReferenceField, 'source' | 'labelField' | 'keyFrom'>,
   ): ReferenceField => ({
     ...base(FieldKind.Reference, { localized: false, ...options }, ''),
     source: options.source,
     labelField: options.labelField,
+    ...(options.keyFrom ? { keyFrom: options.keyFrom } : {}),
   }),
 
   list,

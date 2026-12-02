@@ -27,6 +27,7 @@ import {
   type ScalarField,
 } from './fields';
 import { saveDocument } from './save';
+import { slugify, uniqueSlug } from './slug';
 import { fieldSchema } from './validation';
 import type { ContentRecord, JsonRecord } from './values';
 
@@ -65,18 +66,25 @@ function referenceFieldsOf(sections: readonly SectionDefinition[]): AnyField[] {
   return sections.flatMap((section) => Object.values(section.fields));
 }
 
+interface DeclaredReference {
+  readonly source: ReferenceSource;
+  readonly labelField: string;
+  /** Item field the new item's key is made from (a readable key, e.g. "product-design"). */
+  readonly keyFrom?: string;
+}
+
 /** Every reference field of the registered content (for the allow-list). */
-function declaredReferences(): Array<{ source: ReferenceSource; labelField: string }> {
+function declaredReferences(): DeclaredReference[] {
   const sections: SectionDefinition[] = [
     ...registry.pages.flatMap((page) => [...page.sections]),
     ...registry.globals.flatMap((global) => [...global.sections]),
     ...registry.collections.flatMap((collection) => [...collection.schema.sections]),
     ...registry.sharedSections.flatMap((shared) => [...shared.schema.sections]),
   ];
-  const found: Array<{ source: ReferenceSource; labelField: string }> = [];
+  const found: DeclaredReference[] = [];
   for (const field of referenceFieldsOf(sections)) {
     if (field.kind === FieldKind.Reference)
-      found.push({ source: field.source, labelField: field.labelField });
+      found.push({ source: field.source, labelField: field.labelField, keyFrom: field.keyFrom });
   }
   return found;
 }
@@ -96,7 +104,7 @@ async function resolveList(input: unknown) {
   ];
   if (!document || !field || field.kind !== FieldKind.List || field.scalar)
     throw new GuardError('Unknown list.', ActionErrorCode.NotFound);
-  return { source, document, field, labelField: declared.labelField };
+  return { source, document, field, labelField: declared.labelField, keyFrom: declared.keyFrom };
 }
 
 function optionsOf(content: ContentRecord, source: ReferenceSource, labelField: string) {
@@ -152,7 +160,7 @@ export async function addReferenceItemAction(
   return runAction(async () => {
     const user = await assertPermission(Permission.PagesEdit);
     const data = addInputSchema.parse(input);
-    const { source, document, field, labelField } = await resolveList(data.source);
+    const { source, document, field, labelField, keyFrom } = await resolveList(data.source);
     const editable = creatableFields(field);
 
     // Validate only the new item against the list's item fields.
@@ -182,6 +190,15 @@ export async function addReferenceItemAction(
       locale,
     );
     const existing = loaded.content[source.section]?.[source.list];
+    if (keyFrom) {
+      const taken = new Set(
+        (Array.isArray(existing) ? existing : []).flatMap((entry: unknown) => {
+          const key = (entry as JsonRecord | null)?._key;
+          return typeof key === 'string' ? [key] : [];
+        }),
+      );
+      item._key = uniqueSlug(slugify(String(item[keyFrom] ?? '')), taken);
+    }
     const content: ContentRecord = {
       ...loaded.content,
       [source.section]: {

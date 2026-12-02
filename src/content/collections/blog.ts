@@ -17,13 +17,7 @@ import {
   whenTheWaterRises,
 } from '../blog-articles/when-the-water-rises';
 import { AUTHORS_SOURCE } from '../globals/authors';
-
-export const BLOG_CATEGORIES = [
-  { value: 'saas', label: 'SaaS' },
-  { value: 'product-design', label: 'Product design' },
-  { value: 'ai', label: 'AI in product' },
-  { value: 'web-design', label: 'Web design' },
-] as const;
+import { CATEGORIES_SOURCE } from '../globals/blog-categories';
 
 export const blog = defineCollection({
   id: 'insights',
@@ -34,11 +28,13 @@ export const blog = defineCollection({
   uiTexts: ['blog'],
   fields: {
     title: f.text({ label: 'Title', required: true, max: 120 }),
-    category: f.select({
+    category: f.reference({
       label: 'Category',
-      localized: false,
-      options: BLOG_CATEGORIES,
-      help: 'Shown on the card and as a filter on the Insights page.',
+      source: CATEGORIES_SOURCE,
+      labelField: 'name',
+      keyFrom: 'name',
+      required: true,
+      help: 'Shown on the card and as a tab on the Insights page. Pick one, or add a new category right here.',
     }),
     author: f.reference({
       label: 'Author',

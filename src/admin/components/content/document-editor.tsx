@@ -52,6 +52,23 @@ export interface LocaleOption {
 
 const NO_EXTRA = z.object({});
 
+/** CSS variable with the height of the editor's sticky header, read by sticky toolbars below it. */
+const EDITOR_BAR_HEIGHT_VAR = '--editor-bar-h';
+
+/** Ref callback: publishes the header's height (it wraps on narrow screens) as a CSS variable. */
+function publishBarHeight(element: HTMLElement | null) {
+  if (!element) return;
+  const root = document.documentElement;
+  const publish = () => root.style.setProperty(EDITOR_BAR_HEIGHT_VAR, `${element.offsetHeight}px`);
+  publish();
+  const observer = new ResizeObserver(publish);
+  observer.observe(element);
+  return () => {
+    observer.disconnect();
+    root.style.removeProperty(EDITOR_BAR_HEIGHT_VAR);
+  };
+}
+
 function editorSchema(document: EditorData['document'], extra: z.ZodType) {
   return z.object({ content: pageContentSchema(document), seo: pageSeoSchema, extra });
 }
@@ -215,7 +232,10 @@ export function DocumentEditor({
           className="flex flex-col gap-6"
           data-hydrated={hydrated || undefined}
         >
-          <div className="sticky top-14 z-[5] -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+          <div
+            ref={publishBarHeight}
+            className="sticky top-14 z-[5] -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6"
+          >
             <div className="min-w-48 flex-1 basis-48">
               <h1 className="truncate text-xl font-semibold">{data.document.label}</h1>
               {subtitle || data.document.path ? (

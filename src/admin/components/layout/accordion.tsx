@@ -90,7 +90,8 @@ export function AccordionSection({
     <Collapsible
       open={open}
       onOpenChange={onOpenChange}
-      render={<Card id={id} className="scroll-mt-20" />}
+      // overflow-visible: the card must not clip sticky children (the rich text toolbar stays in view).
+      render={<Card id={id} className="scroll-mt-20 overflow-visible!" />}
       data-invalid={invalid || undefined}
     >
       <CardHeader>
