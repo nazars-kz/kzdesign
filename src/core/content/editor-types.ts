@@ -75,3 +75,12 @@ export interface RevisionSummary {
   readonly createdAt: string;
   readonly authorName: string | null;
 }
+
+/** A page of this site an editor can link to (link dialog, article cards). */
+export interface LinkTarget {
+  /** Dropdown group: "Pages", "Case studies", a collection label. */
+  readonly group: string;
+  readonly label: string;
+  /** Path of the page without a language prefix, e.g. `/services/saas`. */
+  readonly href: string;
+}
